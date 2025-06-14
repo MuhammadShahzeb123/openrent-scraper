@@ -18,43 +18,52 @@
             "description": "OpenRent search URLs (e.g., https://www.openrent.co.uk/properties-to-rent/?term=London)",
             "editor": "requestListSources",
             "default": [],
-            "sectionCaption": "🔗 Direct URLs",
-            "sectionDescription": "Use when Search Mode = 'Direct URLs'"
+            "section": "🔗 Direct URLs",
+            "showIf": "model.searchMode == 'url'"
         },
         "location": {
             "title": "Location",
             "type": "string",
             "description": "Required. Area to search (e.g., 'London', 'Manchester')",
             "default": "London",
-            "sectionCaption": "📍 Location"
+            "section": "📍 Location",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "minPrice": {
             "title": "Min Price (£)",
             "type": "integer",
             "description": "Minimum monthly rent",
             "minimum": 0,
-            "default": 500
+            "default": 500,
+            "section": "💰 Price Range",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "maxPrice": {
             "title": "Max Price (£)",
             "type": "integer",
             "description": "Maximum monthly rent",
             "minimum": 1,
-            "default": 2000
+            "default": 2000,
+            "section": "💰 Price Range",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "minBedrooms": {
             "title": "Min Bedrooms",
             "type": "integer",
             "description": "Minimum number of bedrooms",
             "minimum": 0,
-            "default": 1
+            "default": 1,
+            "section": "🛏️ Bedrooms",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "maxBedrooms": {
             "title": "Max Bedrooms",
             "type": "integer",
             "description": "Maximum number of bedrooms",
             "minimum": 1,
-            "default": 3
+            "default": 3,
+            "section": "🛏️ Bedrooms",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "radius": {
             "title": "Search Radius (miles)",
@@ -62,14 +71,17 @@
             "description": "Distance from location center",
             "minimum": 0,
             "maximum": 50,
-            "default": 5
+            "default": 5,
+            "section": "📍 Location",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "includeLiveOnly": {
             "title": "Live Properties Only",
             "type": "boolean",
             "description": "Include only currently available properties",
             "default": true,
-            "sectionCaption": "🔍 Search Filters"
+            "section": "🔍 Search Filters",
+            "showIf": "model.searchMode == 'parameters'"
         },
         "maxItems": {
             "title": "Max Properties",
@@ -78,7 +90,7 @@
             "minimum": 1,
             "maximum": 1000,
             "default": 100,
-            "sectionCaption": "📊 Output Settings"
+            "section": "📊 Output Settings"
         },
         "maxPages": {
             "title": "Max Result Pages",
@@ -86,35 +98,23 @@
             "description": "Pages to process from search results",
             "minimum": 1,
             "maximum": 100,
-            "default": 10
+            "default": 10,
+            "section": "📊 Output Settings"
         },
         "includeImages": {
             "title": "Include Property Images",
             "type": "boolean",
             "description": "Include photo URLs in output",
-            "default": true
+            "default": true,
+            "section": "📝 Content Options"
         },
         "includeDescription": {
             "title": "Include Descriptions",
             "type": "boolean",
             "description": "Include full property descriptions",
             "default": true,
-            "sectionCaption": "📝 Content Options"
+            "section": "📝 Content Options"
         }
     },
-    "required": ["searchMode", "location"],
-    "sectionVisibilityConditions": [
-        {
-            "section": "🔗 Direct URLs",
-            "condition": "model.searchMode == 'url'"
-        },
-        {
-            "section": "📍 Location",
-            "condition": "model.searchMode == 'parameters'"
-        },
-        {
-            "section": "🔍 Search Filters",
-            "condition": "model.searchMode == 'parameters'"
-        }
-    ]
+    "required": ["searchMode", "location"]
 }
