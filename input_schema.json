@@ -10,7 +10,7 @@
             "enum": ["url", "parameters"],
             "enumTitles": ["Direct URLs", "Search Parameters"],
             "default": "parameters",
-            "sectionCaption": "🔧 Input Method"
+            "groupCaption": "🔧 Input Method"
         },
         "startUrls": {
             "title": "Direct URLs",
@@ -18,7 +18,7 @@
             "description": "OpenRent search URLs (e.g., https://www.openrent.co.uk/properties-to-rent/?term=London)",
             "editor": "requestListSources",
             "default": [],
-            "section": "🔗 Direct URLs",
+            "groupCaption": "🔗 Direct URLs",
             "showIf": "model.searchMode == 'url'"
         },
         "location": {
@@ -26,7 +26,7 @@
             "type": "string",
             "description": "Required. Area to search (e.g., 'London', 'Manchester')",
             "default": "London",
-            "section": "📍 Location",
+            "groupCaption": "📍 Location",
             "showIf": "model.searchMode == 'parameters'"
         },
         "minPrice": {
@@ -35,7 +35,7 @@
             "description": "Minimum monthly rent",
             "minimum": 0,
             "default": 500,
-            "section": "💰 Price Range",
+            "groupCaption": "💰 Price Range",
             "showIf": "model.searchMode == 'parameters'"
         },
         "maxPrice": {
@@ -44,7 +44,7 @@
             "description": "Maximum monthly rent",
             "minimum": 1,
             "default": 2000,
-            "section": "💰 Price Range",
+            "groupCaption": "💰 Price Range",
             "showIf": "model.searchMode == 'parameters'"
         },
         "minBedrooms": {
@@ -53,7 +53,7 @@
             "description": "Minimum number of bedrooms",
             "minimum": 0,
             "default": 1,
-            "section": "🛏️ Bedrooms",
+            "groupCaption": "🛏️ Bedrooms",
             "showIf": "model.searchMode == 'parameters'"
         },
         "maxBedrooms": {
@@ -62,7 +62,7 @@
             "description": "Maximum number of bedrooms",
             "minimum": 1,
             "default": 3,
-            "section": "🛏️ Bedrooms",
+            "groupCaption": "🛏️ Bedrooms",
             "showIf": "model.searchMode == 'parameters'"
         },
         "radius": {
@@ -72,7 +72,7 @@
             "minimum": 0,
             "maximum": 50,
             "default": 5,
-            "section": "📍 Location",
+            "groupCaption": "📍 Location",
             "showIf": "model.searchMode == 'parameters'"
         },
         "includeLiveOnly": {
@@ -80,7 +80,7 @@
             "type": "boolean",
             "description": "Include only currently available properties",
             "default": true,
-            "section": "🔍 Search Filters",
+            "groupCaption": "🔍 Search Filters",
             "showIf": "model.searchMode == 'parameters'"
         },
         "maxItems": {
@@ -90,7 +90,7 @@
             "minimum": 1,
             "maximum": 1000,
             "default": 100,
-            "section": "📊 Output Settings"
+            "groupCaption": "📊 Output Settings"
         },
         "maxPages": {
             "title": "Max Result Pages",
@@ -99,21 +99,21 @@
             "minimum": 1,
             "maximum": 100,
             "default": 10,
-            "section": "📊 Output Settings"
+            "groupCaption": "📊 Output Settings"
         },
         "includeImages": {
             "title": "Include Property Images",
             "type": "boolean",
             "description": "Include photo URLs in output",
             "default": true,
-            "section": "📝 Content Options"
+            "groupCaption": "📝 Content Options"
         },
         "includeDescription": {
             "title": "Include Descriptions",
             "type": "boolean",
             "description": "Include full property descriptions",
             "default": true,
-            "section": "📝 Content Options"
+            "groupCaption": "📝 Content Options"
         }
     },
     "required": ["searchMode", "location"]
