@@ -6,9 +6,6 @@
         "location": {
             "title": "Location",
             "editor": "textfield",
-            "editorOptions": {
-                "placeholder": "e.g., London, Manchester"
-            },
             "type": "string",
             "description": "Required. Area to search (e.g., 'London', 'Manchester')",
             "default": "London",
