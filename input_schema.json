@@ -3,31 +3,12 @@
     "type": "object",
     "schemaVersion": 1,
     "properties": {
-        "searchMode": {
-            "title": "Search Mode",
-            "type": "string",
-            "description": "Choose how to provide search criteria",
-            "enum": ["url", "parameters"],
-            "enumTitles": ["Direct URLs", "Search Parameters"],
-            "default": "parameters",
-            "groupCaption": "🔧 Input Method"
-        },
-        "startUrls": {
-            "title": "Direct URLs",
-            "type": "array",
-            "description": "OpenRent search URLs (e.g., https://www.openrent.co.uk/properties-to-rent/?term=London)",
-            "editor": "requestListSources",
-            "default": [],
-            "groupCaption": "🔗 Direct URLs",
-            "showIf": "model.searchMode == 'url'"
-        },
         "location": {
             "title": "Location",
             "type": "string",
             "description": "Required. Area to search (e.g., 'London', 'Manchester')",
             "default": "London",
-            "groupCaption": "📍 Location",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "📍 Location"
         },
         "minPrice": {
             "title": "Min Price (£)",
@@ -35,8 +16,7 @@
             "description": "Minimum monthly rent",
             "minimum": 0,
             "default": 500,
-            "groupCaption": "💰 Price Range",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "💰 Price Range"
         },
         "maxPrice": {
             "title": "Max Price (£)",
@@ -44,8 +24,7 @@
             "description": "Maximum monthly rent",
             "minimum": 1,
             "default": 2000,
-            "groupCaption": "💰 Price Range",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "💰 Price Range"
         },
         "minBedrooms": {
             "title": "Min Bedrooms",
@@ -53,8 +32,7 @@
             "description": "Minimum number of bedrooms",
             "minimum": 0,
             "default": 1,
-            "groupCaption": "🛏️ Bedrooms",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "🛏️ Bedrooms"
         },
         "maxBedrooms": {
             "title": "Max Bedrooms",
@@ -62,59 +40,56 @@
             "description": "Maximum number of bedrooms",
             "minimum": 1,
             "default": 3,
-            "groupCaption": "🛏️ Bedrooms",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "🛏️ Bedrooms"
         },
         "radius": {
             "title": "Search Radius (miles)",
             "type": "integer",
-            "description": "Distance from location center",
+            "description": "Distance from location center (0-50 miles)",
             "minimum": 0,
             "maximum": 50,
             "default": 5,
-            "groupCaption": "📍 Location",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "📍 Location"
         },
         "includeLiveOnly": {
             "title": "Live Properties Only",
             "type": "boolean",
             "description": "Include only currently available properties",
             "default": true,
-            "groupCaption": "🔍 Search Filters",
-            "showIf": "model.searchMode == 'parameters'"
+            "sectionCaption": "🔍 Search Filters"
         },
         "maxItems": {
             "title": "Max Properties",
             "type": "integer",
-            "description": "Maximum number of properties to scrape",
+            "description": "Maximum number of properties to scrape (1-1000)",
             "minimum": 1,
             "maximum": 1000,
             "default": 100,
-            "groupCaption": "📊 Output Settings"
+            "sectionCaption": "📊 Output Settings"
         },
         "maxPages": {
             "title": "Max Result Pages",
             "type": "integer",
-            "description": "Pages to process from search results",
+            "description": "Pages to process from search results (1-100)",
             "minimum": 1,
             "maximum": 100,
             "default": 10,
-            "groupCaption": "📊 Output Settings"
+            "sectionCaption": "📊 Output Settings"
         },
         "includeImages": {
             "title": "Include Property Images",
             "type": "boolean",
             "description": "Include photo URLs in output",
             "default": true,
-            "groupCaption": "📝 Content Options"
+            "sectionCaption": "📝 Content Options"
         },
         "includeDescription": {
             "title": "Include Descriptions",
             "type": "boolean",
             "description": "Include full property descriptions",
             "default": true,
-            "groupCaption": "📝 Content Options"
+            "sectionCaption": "📝 Content Options"
         }
     },
-    "required": ["searchMode", "location"]
+    "required": ["location"]
 }
