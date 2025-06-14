@@ -469,80 +469,64 @@ Actor.main(async () => {
                 log.info(`📂 Using local INPUT.json: ${JSON.stringify(finalInput, null, 2)}`);
             } catch (error) {
                 throw new Error('No input received! Please provide input through Apify console or ensure INPUT.json exists for local development.');
-            }
-        }        // Extract and validate required fields
-        let { searchMode = 'parameters', startUrls = [], searchParameters, maxItems = 100, maxPages = 5, includeImages = true, includeDescription = true } = finalInput;
+            }        }        // Extract and validate required fields
+        let { 
+            location,
+            minPrice,
+            maxPrice,
+            minBedrooms,
+            maxBedrooms,
+            radius,
+            includeLiveOnly,
+            maxItems = 100, 
+            maxPages = 10, 
+            includeImages = true, 
+            includeDescription = true 
+        } = finalInput;
         
-        // Parse searchParameters if it's a JSON string
-        if (typeof searchParameters === 'string') {
-            try {
-                searchParameters = JSON.parse(searchParameters);
-            } catch (error) {
-                throw new Error('Invalid JSON format in searchParameters: ' + error.message);
-            }
-        }
-        
+        // Build searchParameters from the input schema fields
+        const searchParameters = {
+            term: location,
+            prices_min: minPrice || 500,
+            prices_max: maxPrice || 2000,
+            bedrooms_min: minBedrooms !== undefined ? minBedrooms : 1,
+            bedrooms_max: maxBedrooms !== undefined ? maxBedrooms : 3,
+            area: radius !== undefined ? radius : 5,
+            isLive: includeLiveOnly !== undefined ? includeLiveOnly : true
+        };        
         let finalStartUrls = [];
         
-        // Handle different input modes
-        if (searchMode === 'parameters') {
-            // Build URLs from search parameters
-            if (!searchParameters) {
-                throw new Error('searchParameters is required when searchMode is "parameters"');
-            }
-            
-            // Validate search parameters
-            if (!searchParameters.term || searchParameters.term.trim() === '') {
-                throw new Error('Location/term is required in search parameters');
-            }
-            
-            // Set defaults for search parameters
-            const params = {
-                term: searchParameters.term,
-                prices_min: searchParameters.prices_min || 1000,
-                prices_max: searchParameters.prices_max || 3000,
-                bedrooms_min: searchParameters.bedrooms_min !== undefined ? searchParameters.bedrooms_min : 1,
-                bedrooms_max: searchParameters.bedrooms_max !== undefined ? searchParameters.bedrooms_max : 3,
-                area: searchParameters.area || 3,
-                isLive: searchParameters.isLive !== undefined ? searchParameters.isLive : true
-            };
-            
-            // Validate ranges
-            if (params.prices_min > params.prices_max) {
-                throw new Error('Minimum price cannot be greater than maximum price');
-            }
-            if (params.bedrooms_min > params.bedrooms_max) {
-                throw new Error('Minimum bedrooms cannot be greater than maximum bedrooms');
-            }
-            
-            // Build the search URL
-            const searchUrl = buildSearchUrl(params);
-            finalStartUrls = [searchUrl];
-            
-        } else if (searchMode === 'url') {
-            // Use direct URLs
-            if (!startUrls || !Array.isArray(startUrls) || startUrls.length === 0) {
-                throw new Error('startUrls array is required when searchMode is "url"');
-            }
-            
-            // Convert startUrls to array of URLs if needed
-            finalStartUrls = startUrls.map(item => {
-                if (typeof item === 'string') return item;
-                if (typeof item === 'object' && item.url) return item.url;
-                throw new Error(`Invalid startUrl format: ${JSON.stringify(item)}`);
-            });
-            
-        } else {
-            throw new Error(`Invalid searchMode: ${searchMode}. Must be 'url' or 'parameters'`);
-        }        
-        log.info(`📋 Configuration:`);
-        log.info(`   └─ Search Mode: ${searchMode}`);
-        if (searchMode === 'parameters') {
-            log.info(`   └─ Location: ${searchParameters.term}`);
-            log.info(`   └─ Price Range: £${searchParameters.prices_min || 1000} - £${searchParameters.prices_max || 3000}`);
-            log.info(`   └─ Bedrooms: ${searchParameters.bedrooms_min || 1} - ${searchParameters.bedrooms_max || 3}`);
-            log.info(`   └─ Search Radius: ${searchParameters.area || 3} miles`);
+        // Validate that location is provided
+        if (!location || location.trim() === '') {
+            throw new Error('Location is required');
         }
+        
+        // Set defaults for search parameters
+        const params = {
+            term: searchParameters.term,
+            prices_min: searchParameters.prices_min,
+            prices_max: searchParameters.prices_max,
+            bedrooms_min: searchParameters.bedrooms_min,
+            bedrooms_max: searchParameters.bedrooms_max,
+            area: searchParameters.area,
+            isLive: searchParameters.isLive
+        };
+        
+        // Validate ranges
+        if (params.prices_min > params.prices_max) {
+            throw new Error('Minimum price cannot be greater than maximum price');
+        }
+        if (params.bedrooms_min > params.bedrooms_max) {
+            throw new Error('Minimum bedrooms cannot be greater than maximum bedrooms');
+        }
+          // Build the search URL
+        const searchUrl = buildSearchUrl(params);
+        finalStartUrls = [searchUrl];        
+        log.info(`📋 Configuration:`);
+        log.info(`   └─ Location: ${searchParameters.term}`);
+        log.info(`   └─ Price Range: £${searchParameters.prices_min} - £${searchParameters.prices_max}`);
+        log.info(`   └─ Bedrooms: ${searchParameters.bedrooms_min} - ${searchParameters.bedrooms_max}`);
+        log.info(`   └─ Search Radius: ${searchParameters.area} miles`);
         log.info(`   └─ URLs to process: ${finalStartUrls.length}`);
         log.info(`   └─ Max items: ${maxItems}`);
         log.info(`   └─ Max pages: ${maxPages}`);

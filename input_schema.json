@@ -65,7 +65,7 @@
             "description": "Maximum number of properties to scrape (1-1000)",
             "minimum": 1,
             "maximum": 1000,
-            "default": 100,
+            "default": 10,
             "sectionCaption": "📊 Output Settings"
         },
         "maxPages": {
@@ -74,7 +74,7 @@
             "description": "Pages to process from search results (1-100)",
             "minimum": 1,
             "maximum": 100,
-            "default": 10,
+            "default": 2,
             "sectionCaption": "📊 Output Settings"
         },
         "includeImages": {
