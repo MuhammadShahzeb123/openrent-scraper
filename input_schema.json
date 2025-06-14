@@ -22,8 +22,8 @@
         },        "searchParameters": {
             "title": "Search Parameters",
             "type": "string",
-            "editor": "json",
-            "description": "Build search URLs automatically from parameters",
+            "editor": "textarea",
+            "description": "Build search URLs automatically from parameters (JSON format)",
             "default": "{\n  \"term\": \"Manchester\",\n  \"prices_min\": 800,\n  \"prices_max\": 2000,\n  \"bedrooms_min\": 1,\n  \"bedrooms_max\": 3,\n  \"area\": 5,\n  \"isLive\": true\n}",
             "sectionCaption": "🏠 Property Search Criteria"
         },
