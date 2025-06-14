@@ -1,63 +1,116 @@
 {
-    "title": "OpenRent Scraper Input",
+    "title": "OpenRent Property Scraper",
     "type": "object",
     "schemaVersion": 1,
     "properties": {
+        "searchMode": {
+            "title": "Search Mode",
+            "type": "string",
+            "description": "Choose how to provide search criteria",
+            "enum": ["url", "parameters"],
+            "enumTitles": ["Direct URLs", "Search Parameters"],
+            "default": "parameters",
+            "sectionCaption": "🔧 Input Method"
+        },
         "startUrls": {
-            "title": "Start URLs",
+            "title": "Direct URLs",
             "type": "array",
-            "description": "List of OpenRent search URLs to scrape. Example: https://www.openrent.co.uk/properties-to-rent/w1h-marylebone-london?area=1&prices_min=2000&prices_max=3000&bedrooms_min=1&bedrooms_max=3&isLive=true",
+            "description": "Direct OpenRent search URLs. Only used if Search Mode is 'url'.",
             "editor": "requestListSources",
-            "prefill": [
-                {
-                    "url": "https://www.openrent.co.uk/properties-to-rent/w1h-marylebone-london?area=1&prices_min=2000&prices_max=3000&bedrooms_min=1&bedrooms_max=3&isLive=true"
+            "default": [],
+            "sectionCaption": "🔗 Direct URLs (Advanced Users)"
+        },
+        "searchParameters": {
+            "title": "Search Parameters",
+            "type": "object",
+            "description": "Build search URLs automatically from parameters",
+            "properties": {
+                "term": {
+                    "title": "Location/Postcode",
+                    "type": "string",
+                    "description": "Location to search (e.g., 'Manchester', 'W1H Marylebone London', 'Birmingham City Centre')",
+                    "default": "Manchester",
+                    "example": "Manchester"
+                },
+                "prices_min": {
+                    "title": "Minimum Price (£/month)",
+                    "type": "integer",
+                    "description": "Minimum monthly rent in pounds",
+                    "minimum": 0,
+                    "maximum": 50000,
+                    "default": 800
+                },
+                "prices_max": {
+                    "title": "Maximum Price (£/month)",
+                    "type": "integer",
+                    "description": "Maximum monthly rent in pounds",
+                    "minimum": 0,
+                    "maximum": 50000,
+                    "default": 2000
+                },
+                "bedrooms_min": {
+                    "title": "Minimum Bedrooms",
+                    "type": "integer",
+                    "description": "Minimum number of bedrooms",
+                    "minimum": 0,
+                    "maximum": 10,
+                    "default": 1
+                },
+                "bedrooms_max": {
+                    "title": "Maximum Bedrooms",
+                    "type": "integer",
+                    "description": "Maximum number of bedrooms",
+                    "minimum": 0,
+                    "maximum": 10,
+                    "default": 3
+                },
+                "area": {
+                    "title": "Search Radius (miles)",
+                    "type": "integer",
+                    "description": "Search radius in miles from the location",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 5
+                },
+                "isLive": {
+                    "title": "Only Available Properties",
+                    "type": "boolean",
+                    "description": "Show only available properties (exclude 'Let Agreed')",
+                    "default": true
                 }
-            ],
-            "sectionCaption": "Search URLs",
-            "sectionDescription": "Add OpenRent search URLs here. The scraper will automatically parse the search parameters from the URL."
+            },
+            "required": ["term"],
+            "sectionCaption": "🏠 Property Search Criteria"
         },
         "maxItems": {
-            "title": "Max Items",
+            "title": "Maximum Properties",
             "type": "integer",
-            "description": "Maximum number of properties to scrape across all URLs",
+            "description": "Maximum number of properties to scrape",
             "minimum": 1,
             "maximum": 1000,
             "default": 100,
-            "sectionCaption": "Output Settings"
+            "sectionCaption": "📊 Output Settings"
         },
         "maxPages": {
-            "title": "Max Pages",
+            "title": "Maximum Pages",
             "type": "integer",
-            "description": "Maximum number of search pages to process per URL",
+            "description": "Maximum number of search result pages to process",
             "minimum": 1,
             "maximum": 50,
-            "default": 5
+            "default": 10
         },
-        "maxConcurrency": {
-            "title": "Max Concurrency",
-            "type": "integer",
-            "description": "Maximum number of pages to process in parallel. Higher values = faster scraping but higher resource usage.",
-            "minimum": 1,
-            "maximum": 10,
-            "default": 2,
-            "sectionCaption": "Performance Settings"
+        "includeImages": {
+            "title": "Include Property Images",
+            "type": "boolean",
+            "description": "Include property photo URLs in the output",
+            "default": true
         },
-        "maxRequestRetries": {
-            "title": "Max Request Retries",
-            "type": "integer",
-            "description": "Number of times to retry failed requests",
-            "minimum": 0,
-            "maximum": 10,
-            "default": 3
-        },
-        "requestHandlerTimeoutSecs": {
-            "title": "Request Handler Timeout (seconds)",
-            "type": "integer",
-            "description": "Timeout for processing each page in seconds",
-            "minimum": 30,
-            "maximum": 300,
-            "default": 60
+        "includeDescription": {
+            "title": "Include Property Descriptions",
+            "type": "boolean", 
+            "description": "Include detailed property descriptions in the output",
+            "default": true
         }
     },
-    "required": ["startUrls"]
+    "required": ["searchMode"]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "openrent",
+  "name": "openrent-scraper",
   "version": "1.0.0",
   "type": "module",
   "main": "src/main.js",
@@ -8,13 +8,16 @@
     "dev": "apify run --purge",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
+  "keywords": ["openrent", "scraper", "properties", "real-estate"],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Advanced OpenRent property scraper for Apify platform",
   "dependencies": {
     "apify": "^3.4.2",
     "axios": "^1.6.0",
     "cheerio": "^1.0.0-rc.12"
+  },
+  "engines": {
+    "node": ">=16.0.0"
   }
 }
