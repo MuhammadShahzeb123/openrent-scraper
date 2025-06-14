@@ -1,0 +1,63 @@
+{
+    "title": "OpenRent Scraper Input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "startUrls": {
+            "title": "Start URLs",
+            "type": "array",
+            "description": "List of OpenRent search URLs to scrape. Example: https://www.openrent.co.uk/properties-to-rent/w1h-marylebone-london?area=1&prices_min=2000&prices_max=3000&bedrooms_min=1&bedrooms_max=3&isLive=true",
+            "editor": "requestListSources",
+            "prefill": [
+                {
+                    "url": "https://www.openrent.co.uk/properties-to-rent/w1h-marylebone-london?area=1&prices_min=2000&prices_max=3000&bedrooms_min=1&bedrooms_max=3&isLive=true"
+                }
+            ],
+            "sectionCaption": "Search URLs",
+            "sectionDescription": "Add OpenRent search URLs here. The scraper will automatically parse the search parameters from the URL."
+        },
+        "maxItems": {
+            "title": "Max Items",
+            "type": "integer",
+            "description": "Maximum number of properties to scrape across all URLs",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100,
+            "sectionCaption": "Output Settings"
+        },
+        "maxPages": {
+            "title": "Max Pages",
+            "type": "integer",
+            "description": "Maximum number of search pages to process per URL",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 5
+        },
+        "maxConcurrency": {
+            "title": "Max Concurrency",
+            "type": "integer",
+            "description": "Maximum number of pages to process in parallel. Higher values = faster scraping but higher resource usage.",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 2,
+            "sectionCaption": "Performance Settings"
+        },
+        "maxRequestRetries": {
+            "title": "Max Request Retries",
+            "type": "integer",
+            "description": "Number of times to retry failed requests",
+            "minimum": 0,
+            "maximum": 10,
+            "default": 3
+        },
+        "requestHandlerTimeoutSecs": {
+            "title": "Request Handler Timeout (seconds)",
+            "type": "integer",
+            "description": "Timeout for processing each page in seconds",
+            "minimum": 30,
+            "maximum": 300,
+            "default": 60
+        }
+    },
+    "required": ["startUrls"]
+}
