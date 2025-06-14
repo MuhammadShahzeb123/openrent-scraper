@@ -23,7 +23,6 @@
             "title": "Search Parameters",
             "type": "object",
             "description": "Build search URLs automatically from parameters",
-            "editor": "objectEditor",
             "properties": {
                 "term": {
                     "title": "Location/Postcode",
