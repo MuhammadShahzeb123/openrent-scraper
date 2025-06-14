@@ -15,20 +15,64 @@
         "startUrls": {
             "title": "Direct URLs",
             "type": "array",
-            "description": "Direct OpenRent search URLs. Only used if Search Mode is 'url'.",
+            "description": "OpenRent search URLs (e.g., https://www.openrent.co.uk/properties-to-rent/?term=London)",
             "editor": "requestListSources",
             "default": [],
-            "sectionCaption": "🔗 Direct URLs (Advanced Users)"
-        },        "searchParameters": {
-            "title": "Search Parameters",
+            "sectionCaption": "🔗 Direct URLs",
+            "sectionDescription": "Use when Search Mode = 'Direct URLs'"
+        },
+        "location": {
+            "title": "Location",
             "type": "string",
-            "editor": "textarea",
-            "description": "Build search URLs automatically from parameters (JSON format)",
-            "default": "{\n  \"term\": \"Manchester\",\n  \"prices_min\": 800,\n  \"prices_max\": 2000,\n  \"bedrooms_min\": 1,\n  \"bedrooms_max\": 3,\n  \"area\": 5,\n  \"isLive\": true\n}",
-            "sectionCaption": "🏠 Property Search Criteria"
+            "description": "Required. Area to search (e.g., 'London', 'Manchester')",
+            "default": "London",
+            "sectionCaption": "📍 Location"
+        },
+        "minPrice": {
+            "title": "Min Price (£)",
+            "type": "integer",
+            "description": "Minimum monthly rent",
+            "minimum": 0,
+            "default": 500
+        },
+        "maxPrice": {
+            "title": "Max Price (£)",
+            "type": "integer",
+            "description": "Maximum monthly rent",
+            "minimum": 1,
+            "default": 2000
+        },
+        "minBedrooms": {
+            "title": "Min Bedrooms",
+            "type": "integer",
+            "description": "Minimum number of bedrooms",
+            "minimum": 0,
+            "default": 1
+        },
+        "maxBedrooms": {
+            "title": "Max Bedrooms",
+            "type": "integer",
+            "description": "Maximum number of bedrooms",
+            "minimum": 1,
+            "default": 3
+        },
+        "radius": {
+            "title": "Search Radius (miles)",
+            "type": "integer",
+            "description": "Distance from location center",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 5
+        },
+        "includeLiveOnly": {
+            "title": "Live Properties Only",
+            "type": "boolean",
+            "description": "Include only currently available properties",
+            "default": true,
+            "sectionCaption": "🔍 Search Filters"
         },
         "maxItems": {
-            "title": "Maximum Properties",
+            "title": "Max Properties",
             "type": "integer",
             "description": "Maximum number of properties to scrape",
             "minimum": 1,
@@ -37,25 +81,40 @@
             "sectionCaption": "📊 Output Settings"
         },
         "maxPages": {
-            "title": "Maximum Pages",
+            "title": "Max Result Pages",
             "type": "integer",
-            "description": "Maximum number of search result pages to process",
+            "description": "Pages to process from search results",
             "minimum": 1,
-            "maximum": 50,
+            "maximum": 100,
             "default": 10
         },
         "includeImages": {
             "title": "Include Property Images",
             "type": "boolean",
-            "description": "Include property photo URLs in the output",
+            "description": "Include photo URLs in output",
             "default": true
         },
         "includeDescription": {
-            "title": "Include Property Descriptions",
-            "type": "boolean", 
-            "description": "Include detailed property descriptions in the output",
-            "default": true
+            "title": "Include Descriptions",
+            "type": "boolean",
+            "description": "Include full property descriptions",
+            "default": true,
+            "sectionCaption": "📝 Content Options"
         }
     },
-    "required": ["searchMode"]
+    "required": ["searchMode", "location"],
+    "sectionVisibilityConditions": [
+        {
+            "section": "🔗 Direct URLs",
+            "condition": "model.searchMode == 'url'"
+        },
+        {
+            "section": "📍 Location",
+            "condition": "model.searchMode == 'parameters'"
+        },
+        {
+            "section": "🔍 Search Filters",
+            "condition": "model.searchMode == 'parameters'"
+        }
+    ]
 }

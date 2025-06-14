@@ -473,6 +473,15 @@ Actor.main(async () => {
         }        // Extract and validate required fields
         let { searchMode = 'parameters', startUrls = [], searchParameters, maxItems = 100, maxPages = 5, includeImages = true, includeDescription = true } = finalInput;
         
+        // Parse searchParameters if it's a JSON string
+        if (typeof searchParameters === 'string') {
+            try {
+                searchParameters = JSON.parse(searchParameters);
+            } catch (error) {
+                throw new Error('Invalid JSON format in searchParameters: ' + error.message);
+            }
+        }
+        
         let finalStartUrls = [];
         
         // Handle different input modes
