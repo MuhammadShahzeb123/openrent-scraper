@@ -21,65 +21,10 @@
             "sectionCaption": "🔗 Direct URLs (Advanced Users)"
         },        "searchParameters": {
             "title": "Search Parameters",
-            "type": "object",
-            "description": "Build search URLs automatically from parameters",
+            "type": "string",
             "editor": "json",
-            "properties": {
-                "term": {
-                    "title": "Location/Postcode",
-                    "type": "string",
-                    "description": "Location to search (e.g., 'Manchester', 'W1H Marylebone London', 'Birmingham City Centre')",
-                    "default": "Manchester",
-                    "example": "Manchester"
-                },
-                "prices_min": {
-                    "title": "Minimum Price (£/month)",
-                    "type": "integer",
-                    "description": "Minimum monthly rent in pounds",
-                    "minimum": 0,
-                    "maximum": 50000,
-                    "default": 800
-                },
-                "prices_max": {
-                    "title": "Maximum Price (£/month)",
-                    "type": "integer",
-                    "description": "Maximum monthly rent in pounds",
-                    "minimum": 0,
-                    "maximum": 50000,
-                    "default": 2000
-                },
-                "bedrooms_min": {
-                    "title": "Minimum Bedrooms",
-                    "type": "integer",
-                    "description": "Minimum number of bedrooms",
-                    "minimum": 0,
-                    "maximum": 10,
-                    "default": 1
-                },
-                "bedrooms_max": {
-                    "title": "Maximum Bedrooms",
-                    "type": "integer",
-                    "description": "Maximum number of bedrooms",
-                    "minimum": 0,
-                    "maximum": 10,
-                    "default": 3
-                },
-                "area": {
-                    "title": "Search Radius (miles)",
-                    "type": "integer",
-                    "description": "Search radius in miles from the location",
-                    "minimum": 1,
-                    "maximum": 50,
-                    "default": 5
-                },
-                "isLive": {
-                    "title": "Only Available Properties",
-                    "type": "boolean",
-                    "description": "Show only available properties (exclude 'Let Agreed')",
-                    "default": true
-                }
-            },
-            "required": ["term"],
+            "description": "Build search URLs automatically from parameters",
+            "default": "{\n  \"term\": \"Manchester\",\n  \"prices_min\": 800,\n  \"prices_max\": 2000,\n  \"bedrooms_min\": 1,\n  \"bedrooms_max\": 3,\n  \"area\": 5,\n  \"isLive\": true\n}",
             "sectionCaption": "🏠 Property Search Criteria"
         },
         "maxItems": {
