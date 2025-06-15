@@ -3,79 +3,83 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "settings": {
-      "title": "🏠 Property Search Settings",
-      "type": "object",
-      "description": "Settings for Input",
-      "editor": "textfield",
-      "properties": {
-        "location": {
-          "title": "Location",
-          "type": "string",
-          "default": "London",
-          "description": "Required. Area to search (e.g., 'London', 'Manchester')"
-        },
-        "minPrice": {
-          "title": "Min Price (£)",
-          "type": "integer",
-          "minimum": 0,
-          "default": 500
-        },
-        "maxPrice": {
-          "title": "Max Price (£)",
-          "type": "integer",
-          "minimum": 1,
-          "default": 2000
-        },
-        "minBedrooms": {
-          "title": "Min Bedrooms",
-          "type": "integer",
-          "minimum": 0,
-          "default": 1
-        },
-        "maxBedrooms": {
-          "title": "Max Bedrooms",
-          "type": "integer",
-          "minimum": 1,
-          "default": 3
-        },
-        "radius": {
-          "title": "Search Radius (miles)",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 50,
-          "default": 5
-        },
-        "includeLiveOnly": {
-          "title": "Live Properties Only",
-          "type": "boolean",
-          "default": true
-        },
-        "maxItems": {
-          "title": "Max Properties",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000,
-          "default": 10
-        },
-        "maxPages": {
-          "title": "Max Result Pages",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "default": 2
-        },
-        "includeImages": {
-          "title": "Include Property Images",
-          "type": "boolean",
-          "default": true
-        },
-        "includeDescription": {
-          "title": "Include Descriptions",
-          "type": "boolean",
-          "default": true
-        }
-      }
+    "location": {
+      "title": "📍 Location",
+      "type": "string",
+      "description": "City or area (e.g., 'London')",
+      "default": "London",
+      "sectionCaption": "🏠 Property Search Settings"
+    },
+    "radius": {
+      "title": "📏 Radius (miles)",
+      "type": "integer",
+      "description": "Distance from center (0–50 mi)",
+      "minimum": 0,
+      "maximum": 50,
+      "default": 5
+    },
+    "minPrice": {
+      "title": "💰 Min Rent (£)",
+      "type": "integer",
+      "description": "Minimum monthly rent",
+      "minimum": 0,
+      "default": 500
+    },
+    "maxPrice": {
+      "title": "💸 Max Rent (£)",
+      "type": "integer",
+      "description": "Maximum monthly rent",
+      "minimum": 1,
+      "default": 2000
+    },
+    "minBedrooms": {
+      "title": "🛏️ Min Bedrooms",
+      "type": "integer",
+      "description": "Minimum bedroom count",
+      "minimum": 0,
+      "default": 1
+    },
+    "maxBedrooms": {
+      "title": "🛏️ Max Bedrooms",
+      "type": "integer",
+      "description": "Maximum bedroom count",
+      "minimum": 1,
+      "default": 3
+    },
+    "includeLiveOnly": {
+      "title": "🟢 Live Only",
+      "type": "boolean",
+      "description": "Only include live listings",
+      "default": true
+    },
+    "includeImages": {
+      "title": "🖼️ Include Images",
+      "type": "boolean",
+      "description": "Include image URLs",
+      "default": true
+    },
+    "includeDescription": {
+      "title": "📝 Include Descriptions",
+      "type": "boolean",
+      "description": "Include full property description",
+      "default": true
+    },
+    "maxItems": {
+      "title": "📦 Max Items",
+      "type": "integer",
+      "description": "Max properties to scrape (1–1000)",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 10
+    },
+    "maxPages": {
+      "title": "📄 Max Pages",
+      "type": "integer",
+      "description": "Max result pages (1–100)",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 2
     }
-  }
+  },
+  "required": ["location"]
 }
