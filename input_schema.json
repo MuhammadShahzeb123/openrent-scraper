@@ -8,6 +8,7 @@
       "type": "string",
       "description": "City or area (e.g., 'London')",
       "default": "London",
+      "editor": "textfield",
       "sectionCaption": "🏠 Property Search Settings"
     },
     "radius": {
