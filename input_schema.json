@@ -6,6 +6,7 @@
     "settings": {
       "title": "🏠 Property Search Settings",
       "type": "object",
+      "description": "Settings for Input",
       "properties": {
         "location": {
           "title": "Location",
