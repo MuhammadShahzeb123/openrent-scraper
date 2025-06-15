@@ -1,0 +1,36 @@
+{
+	"title": "Room in a Shared Flat, Ingestre Court, W1F",
+	"platform_name": "OpenRent",
+	"listing_url": "https://www.openrent.co.uk/property-to-rent/2-bed-flat-buckingham-street-wc2n/room-in-a-shared-flat-ingestre-court-w1f/1663323",
+	"listing_id": "1663323",
+	"postcode": "",
+	"scrape_timestamp": "2025-06-15T11:14:54.502Z",
+	"#debug": {
+		"propertyId": 1663323,
+		"originalTitle": "Room in a Shared Flat, Ingestre Court, W1F",
+		"scrapedAt": "2025-06-15T11:14:54.504Z"
+	},
+	"price_per_month": 1750,
+	"last_updated": "2025-04-16T11:14:54.505Z",
+	"is_available": 1,
+	"is_new": false,
+	"distance": "'0.81'",
+	"property_type": "Room in a Shared Flat",
+	"address": "Ingestre Court, W1F",
+	"bedroom": 2,
+	"bathroom": 1,
+	"furnished_status": "Furnished",
+	"energy_rating": "",
+	"available_from": "",
+	"description": "Pent house flat One Large double room available with shared lounge , kitchen and bathroom.Penthouse with lift access in the 15th floor with uninterrupted views across London including the post office tower, Central Point and the London Eye.No smoking is permitted in the flat or out of a window.For occupation by employed professionals only.Fast fibre optic broadband, Sky (freeview only), central heating, hot and cold water and council tax bills are included.There is a huge storage wardrobe, desk and chairFree pedal bike storage areaSingle occupancy of the room onlyNote the rooms are not for , families, subletting, companies, or students.Central Soho in a quiet location.For viewings please email",
+	"images": [
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilm7a4594ep1ai7uui1pp6g6b4.JPG",
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilm7a3g0167cqk91pvclo413nt2.JPG",
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilm7a3ogmonigj8tu1kti182s3.JPG",
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilm7a4qk1pr913vn1u40ad1p8a5.JPG",
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilm7ohhc1lnf1qtl8fderm12ta7.JPG",
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilm7a3101cpji51249n594v41.JPG",
+		"https://imagescdn.openrent.co.uk/listings/1663323/o_1ilqmtei485f1ev2sgekd3fkc0.JPG"
+	],
+	"bills_included": false
+}

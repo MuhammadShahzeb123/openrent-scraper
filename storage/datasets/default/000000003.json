@@ -1,0 +1,33 @@
+{
+	"title": "Studio Flat, Panton Street, SW1Y",
+	"platform_name": "OpenRent",
+	"listing_url": "https://www.openrent.co.uk/property-to-rent/2-bed-flat-buckingham-street-wc2n/studio-flat-panton-street-sw1y/2401329",
+	"listing_id": "2401329",
+	"postcode": "",
+	"scrape_timestamp": "2025-06-15T11:15:06.596Z",
+	"#debug": {
+		"propertyId": 2401329,
+		"originalTitle": "Studio Flat, Panton Street, SW1Y",
+		"scrapedAt": "2025-06-15T11:15:06.596Z"
+	},
+	"price_per_month": 1600,
+	"last_updated": "2025-05-16T11:15:06.596Z",
+	"is_available": 1,
+	"is_new": false,
+	"distance": "'0.36'",
+	"property_type": "Studio Flat",
+	"address": "Panton Street, SW1Y",
+	"bedroom": 1,
+	"bathroom": 1,
+	"furnished_status": "Furnished",
+	"energy_rating": "",
+	"available_from": "",
+	"description": "NO AIRBNB & AGENT PLEASEI am looking for a replacement to take over my tenancy (agreed by the landlord)(originally 1800pcm)- 2 minute walk to Piccadilly circus/Leicester Square- fully furnished with white goods (no dishwasher)******Rent will have to be paid upfront in the FULL amount (until 27 September)********(Bimonthly payment allowed but subject to strict credit checks)- bills EXCLUDED - council tax band E- STUDENTS ARE WELCOME- flexible move-in date (contract ends on 27 September 2025 but you can make a new contract with the landlord)",
+	"images": [
+		"https://imagescdn.openrent.co.uk/listings/2401329/o_1il44c5vn9pvvl66clhc4ca20.JPG",
+		"https://imagescdn.openrent.co.uk/listings/2401329/o_1il432k74vopukr18849u82uc1.JPG",
+		"https://imagescdn.openrent.co.uk/listings/2401329/o_1il432nbotad1ftthvcuj34cn2.JPG",
+		"https://imagescdn.openrent.co.uk/listings/2401329/o_1il432q2kkpa1oac1oki8ka9c93.JPG"
+	],
+	"bills_included": false
+}

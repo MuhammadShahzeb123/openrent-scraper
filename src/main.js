@@ -2,15 +2,17 @@ import { Actor, log } from 'apify';
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 
-// User agents list (same as Python version)
+// Modern diverse user agents list for better stealth
 const userAgentsList = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
-    "Mozilla/5.0 (Windows NT 6.1; WOW64; rv:2.0b7) Gecko/20100101 Firefox/4.0b7",
-    "Mozilla/5.0 (Windows; U; Windows NT 6.1; hu; rv:1.9.2.7) Gecko/20100713 Firefox/3.6.7 GTB7.1",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_6_2; nb-no) AppleWebKit/533.16 (KHTML, like Gecko) Version/4.1 Safari/533.16",
-    "Mozilla/5.0 (Windows NT 6.0) AppleWebKit/536.5 (KHTML, like Gecko) Chrome/19.0.1084.36 Safari/536.5",
-    "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/535.1 (KHTML, like Gecko) Chrome/14.0.815.10913 Safari/535.1",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_7_0) AppleWebKit/535.1 (KHTML, like Gecko) Chrome/14.0.803.0 Safari/535.1"
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 OPR/117.0.0.0",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
 ];
 
 /**
@@ -108,8 +110,31 @@ function parseRelativeTime(timeStr) {
     } else if (timeStr.includes('a month ago') || timeStr.includes('1 month ago')) {
         return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     }
+      return now;
+}
+
+/**
+ * Clean HTML content and decode entities
+ */
+function cleanHtmlContent(htmlString) {
+    if (!htmlString) return '';
     
-    return now;
+    // Use cheerio to parse and extract text content
+    const $ = cheerio.load(htmlString);
+    let textContent = $.text();
+    
+    // Additional manual cleanup for common HTML entities that might remain
+    textContent = textContent
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\s+/g, ' ')  // Replace multiple whitespace with single space
+        .trim();
+    
+    return textContent;
 }
 
 /**
@@ -143,6 +168,84 @@ function parseSearchUrl(url) {
         log.error(`Failed to parse URL: ${error.message}`);
         return null;
     }
+}
+
+/**
+ * Extract property details from search page HTML elements
+ */
+function extractPropertyDetailsFromSearchPage($) {
+    const propertyDetails = [];
+    
+    // Find all property listings on the search page
+    $('article, .listing-item, .property-item, [data-listing-id]').each((index, element) => {
+        const $element = $(element);
+        
+        // Try to find the specific UL element with property details
+        const $detailsList = $element.find('ul.list-unstyled.d-flex.flex-wrap');
+        
+        if ($detailsList.length > 0) {
+            let bedrooms = 0;
+            let bathrooms = 0;
+            let location = '';
+              // Extract bedroom, bathroom, and location info from the badges
+            // Handle both text-body-secondary and text-secondary-emphasis classes
+            $detailsList.find('span.text-body-secondary, span.text-secondary-emphasis').each((i, span) => {
+                const text = $(span).text().trim();
+                
+                // Extract bedroom count
+                const bedroomMatch = text.match(/(\d+)\s*(?:bedrooms?)?$/i);
+                if (bedroomMatch && text.toLowerCase().includes('bedroom')) {
+                    bedrooms = parseInt(bedroomMatch[1]) || 0;
+                }
+                
+                // Extract bathroom count
+                const bathroomMatch = text.match(/(\d+)\s*(?:bathrooms?)?$/i);
+                if (bathroomMatch && text.toLowerCase().includes('bathroom')) {
+                    bathrooms = parseInt(bathroomMatch[1]) || 0;
+                }
+                
+                // Extract location (postcode/area) - usually the span without bedroom/bathroom text
+                if (!text.toLowerCase().includes('bedroom') && 
+                    !text.toLowerCase().includes('bathroom') && 
+                    !text.toLowerCase().includes('tenant') &&
+                    !text.toLowerCase().includes('max') &&
+                    text.length > 0 && 
+                    !text.match(/^\d+$/)) {
+                    location = text;
+                }
+            });
+            
+            // Try to get property ID from data attribute or URL
+            let propertyId = null;
+            const dataId = $element.attr('data-listing-id') || $element.find('[data-listing-id]').attr('data-listing-id');
+            if (dataId) {
+                propertyId = parseInt(dataId);
+            } else {
+                // Try to extract from property URL
+                const propertyLink = $element.find('a[href*="/property-to-rent/"]').attr('href');
+                if (propertyLink) {
+                    const idMatch = propertyLink.match(/\/(\d+)$/);
+                    if (idMatch) {
+                        propertyId = parseInt(idMatch[1]);
+                    }
+                }
+            }
+            
+            if (propertyId && (bedrooms > 0 || bathrooms > 0 || location)) {
+                propertyDetails.push({
+                    propertyId,
+                    bedrooms,
+                    bathrooms,
+                    location: location || ''
+                });
+                
+                log.debug(`🏠 Property ${propertyId}: ${bedrooms} bed, ${bathrooms} bath, location: ${location}`);
+            }
+        }
+    });
+    
+    log.info(`📋 Extracted property details from search page for ${propertyDetails.length} properties`);
+    return propertyDetails;
 }
 
 /**
@@ -330,10 +433,9 @@ async function fetchPropertiesData(propertyIds, city, headers) {
             if (response.data && Array.isArray(response.data)) {
                 allProperties.push(...response.data);
             }
-            
-            // Add delay between batches
+              // Add delay between batches
             if (i + batchSize < propertyIds.length) {
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                await new Promise(resolve => setTimeout(resolve, 500));
             }
         } catch (error) {
             log.error(`Failed to fetch batch ${batchNum}: ${error.message}`);
@@ -347,7 +449,7 @@ async function fetchPropertiesData(propertyIds, city, headers) {
  * Scrape individual property details
  */
 async function scrapePropertyDetails(property, city, headers, metadata, options = {}) {
-    const { propertyDistanceMap, propertyIsLiveMap, propertyIsNewMap, postcode } = metadata;
+    const { propertyDistanceMap, propertyIsLiveMap, propertyIsNewMap, propertyDetailMap, postcode } = metadata;
     const { includeImages = true, includeDescription = true } = options;
     
     try {
@@ -390,17 +492,98 @@ async function scrapePropertyDetails(property, city, headers, metadata, options 
         // Address and property type
         const h1Text = $('h1.mb-0').text() || $('h1.property-title').text() || property.title;
         const addressParts = h1Text.split(',');
-        item.property_type = addressParts[0]?.trim() || '';
-        item.address = addressParts.slice(1).join(',').trim();
+        item.property_type = addressParts[0]?.trim() || '';        item.address = addressParts.slice(1).join(',').trim();
+          // Bedrooms and bathrooms - prefer values from propertyDetailMap if available
+        let bedroomValue = 0;
+        let bathroomValue = 0;
+        let locationValue = '';
         
-        // Bedrooms and bathrooms
-        const bedroomText = $('dt:contains("Bedrooms")').next('dd').text().trim() ||
-                           $('td span:contains("Bedrooms")').next('strong').text().trim();
-        item.bedroom = parseInt(bedroomText) || 0;
+        // First, try to get values from search page data
+        if (propertyDetailMap && propertyDetailMap[property.id]) {
+            const detail = propertyDetailMap[property.id];
+            bedroomValue = detail.bedrooms || 0;
+            bathroomValue = detail.bathrooms || 0;
+            locationValue = detail.location || '';
+            log.debug(`🏠 Using search page data for property ${property.id}: ${bedroomValue} bed, ${bathroomValue} bath, location: ${locationValue}`);
+        }
         
-        const bathroomText = $('dt:contains("Bathrooms")').next('dd').text().trim() ||
-                            $('td span:contains("Bathrooms")').next('strong').text().trim();
-        item.bathroom = parseInt(bathroomText) || 0;
+        // If not found in search page data, fallback to scraping the detail page
+        if (bedroomValue === 0 || bathroomValue === 0) {
+            // Try the new badge-based layout first (for non-logged-in users)
+            const badgeContainer = $('ul.list-unstyled');
+            if (badgeContainer.length) {
+                // Look for bedroom info in badge spans - handle both class names
+                badgeContainer.find('span.text-body-secondary, span.text-secondary-emphasis').each((i, el) => {
+                    const text = $(el).text().trim();
+                    
+                    // Match patterns like "3 bedrooms" or "3"
+                    if (text.match(/\d+.*bedroom/i)) {
+                        const match = text.match(/(\d+)/);
+                        if (match && bedroomValue === 0) {
+                            bedroomValue = parseInt(match[1]) || 0;
+                        }
+                    }
+                    
+                    // Match patterns like "3 bathrooms" or "3"
+                    if (text.match(/\d+.*bathroom/i)) {
+                        const match = text.match(/(\d+)/);
+                        if (match && bathroomValue === 0) {
+                            bathroomValue = parseInt(match[1]) || 0;
+                        }
+                    }
+                });
+            }
+        }
+        
+        // If still 0, try the legacy feature table layout (for logged-in users)
+        if (bedroomValue === 0 || bathroomValue === 0) {
+            const bedroomElement = $('.or-legacy-feature-table dt:contains("Bedrooms")').next('dd');
+            const bathroomElement = $('.or-legacy-feature-table dt:contains("Bathrooms")').next('dd');
+            
+            if (bedroomValue === 0 && bedroomElement.length && bedroomElement.text().trim()) {
+                bedroomValue = parseInt(bedroomElement.text().trim()) || 0;
+            }
+            if (bathroomValue === 0 && bathroomElement.length && bathroomElement.text().trim()) {
+                bathroomValue = parseInt(bathroomElement.text().trim()) || 0;
+            }
+        }
+        
+        // If still 0, try alternative selectors for older layouts
+        if (bedroomValue === 0 || bathroomValue === 0) {
+            // Try table-based layout
+            const bedroomTd = $('td:contains("Bedrooms")').next('td');
+            const bathroomTd = $('td:contains("Bathrooms")').next('td');
+            
+            if (bedroomValue === 0 && bedroomTd.length) {
+                bedroomValue = parseInt(bedroomTd.text().trim()) || 0;
+            }
+            if (bathroomValue === 0 && bathroomTd.length) {
+                bathroomValue = parseInt(bathroomTd.text().trim()) || 0;
+            }
+            
+            // Try simple dt/dd layout without specific parent class
+            if (bedroomValue === 0) {
+                const simpleBedroom = $('dt:contains("Bedrooms")').next('dd');
+                if (simpleBedroom.length) {
+                    bedroomValue = parseInt(simpleBedroom.text().trim()) || 0;
+                }
+            }
+            if (bathroomValue === 0) {
+                const simpleBathroom = $('dt:contains("Bathrooms")').next('dd');
+                if (simpleBathroom.length) {
+                    bathroomValue = parseInt(simpleBathroom.text().trim()) || 0;
+                }
+            }
+        }          item.bedroom = bedroomValue;
+        item.bathroom = bathroomValue;
+        
+        // Add location if we got it from search page
+        if (locationValue) {
+            item.location = locationValue;
+        }
+        
+        // Log the extracted values
+        log.info(`🛏️ Property ${property.id}: ${item.bedroom} bedrooms, ${item.bathroom} bathrooms, location: ${locationValue || 'N/A'}`);
         
         // Furnished status
         item.furnished_status = $('td:contains("Furnishing")').next('td').text().trim() ||
@@ -410,11 +593,24 @@ async function scrapePropertyDetails(property, city, headers, metadata, options 
         item.energy_rating = $('td strong:contains("EPC Rating")').parent().next('td').text().trim();
         
         // Available from
-        item.available_from = $('td strong:contains("Available From")').parent().next('td').text().trim();
-          // Description
+        item.available_from = $('td strong:contains("Available From")').parent().next('td').text().trim();          // Description - try multiple selectors
         if (includeDescription) {
-            const descriptionTexts = $('.or-legacy-description').text() || $('.description').text();
-            item.description = descriptionTexts.trim();
+            let descriptionText = $('.or-legacy-description').text() || $('.description').text();
+            
+            // Fallback: try the XPATH equivalent selector for #descriptionText/div
+            if (!descriptionText || descriptionText.trim() === '') {
+                descriptionText = $('#descriptionText div').html() || $('#descriptionText div').text();
+            }
+            
+            // Additional fallback selectors
+            if (!descriptionText || descriptionText.trim() === '') {
+                descriptionText = $('.property-description').text() || 
+                                 $('[data-testid="description"]').text() ||
+                                 $('.listing-description').text();
+            }
+            
+            // Clean HTML content and decode entities
+            item.description = cleanHtmlContent(descriptionText);
         }
         
         // Images
@@ -570,24 +766,26 @@ Actor.main(async () => {
             'user-agent': getRandomUserAgent()
         };
         
-        try {
-            // Step 1: Fetch the search page
-            log.info('📥 Fetching search page...');
-            const searchResponse = await axios.get(startUrl, { headers });
+        try {        // Step 1: Fetch the search page
+        log.info('📥 Fetching search page...');
+        const searchResponse = await axios.get(startUrl, { headers });
         const $ = cheerio.load(searchResponse.data);
         
-        // Step 2: Extract JavaScript data
+        // Step 2: Extract property details from search page HTML
+        log.info('🏠 Extracting property details from search page...');
+        const searchPageDetails = extractPropertyDetailsFromSearchPage($);
+        
+        // Step 3: Extract JavaScript data
         log.info('📊 Extracting property data from JavaScript...');
         const jsData = extractJavaScriptData(searchResponse.data);
-        
-        if (!jsData.propertyIds || jsData.propertyIds.length === 0) {
+          if (!jsData.propertyIds || jsData.propertyIds.length === 0) {
             log.warning('⚠️ No properties found in search results');
             return;
         }
         
         log.info(`📈 Found ${jsData.propertyIds.length} total properties in area`);
         
-        // Step 3: Filter properties
+        // Step 4: Filter properties
         const filteredProperties = filterProperties(jsData, searchParams);
         
         const availableCount = filteredProperties.filter(p => p.isLive === 1).length;
@@ -597,7 +795,7 @@ Actor.main(async () => {
         log.info(`   └─ After applying filters: ${filteredProperties.length}`);
         log.info(`   └─ Status breakdown: ${availableCount} available, ${letAgreedCount} let agreed`);
         
-        // Step 4: Extract new listing indicators and city
+        // Step 5: Extract new listing indicators and city
         const newListingIds = new Set();
         $('.status-box .new').each((i, el) => {
             const listingId = $(el).closest('[data-listing-id]').attr('data-listing-id');
@@ -609,10 +807,15 @@ Actor.main(async () => {
         if (newListingIds.size > 0) {
             log.info(`✅ Found ${newListingIds.size} properties marked as NEW`);
         }
-        
-        // Extract city from first listing URL
+          // Extract city from first listing URL
         const firstListingHref = $('a[href*="/property-to-rent/"]').first().attr('href');
         const city = firstListingHref ? firstListingHref.split('/')[3] : '';
+        
+        // Create property detail lookup map from search page
+        const propertyDetailMap = {};
+        searchPageDetails.forEach(detail => {
+            propertyDetailMap[detail.propertyId] = detail;
+        });
         
         // Step 5: Create mapping objects
         const propertyDistanceMap = {};
@@ -649,15 +852,29 @@ Actor.main(async () => {
                 if (totalScraped >= maxItems) break;
                 
                 log.info(`🏠 Scraping property ${totalScraped + 1}/${maxItems}: ${property.title}`);
-                
+                  // Create fresh headers for each property request to avoid detection
                 const scrapedHeaders = {
-                    ...headers,
-                    'user-agent': getRandomUserAgent()
-                };
-                  const metadata = {
+                    'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'cache-control': 'no-cache',
+                    'pragma': 'no-cache',
+                    'sec-ch-ua': '"Microsoft Edge";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+                    'sec-ch-ua-mobile': '?0',
+                    'sec-ch-ua-platform': '"Windows"',
+                    'sec-fetch-dest': 'document',
+                    'sec-fetch-mode': 'navigate',
+                    'sec-fetch-site': 'cross-site',
+                    'sec-fetch-user': '?1',
+                    'upgrade-insecure-requests': '1',
+                    'user-agent': getRandomUserAgent(),
+                    'referer': 'https://www.openrent.co.uk/',
+                    'dnt': '1',
+                    'connection': 'keep-alive'
+                };                const metadata = {
                     propertyDistanceMap,
                     propertyIsLiveMap,
                     propertyIsNewMap,
+                    propertyDetailMap,
                     postcode: searchParams.postcode
                 };
                 
@@ -670,12 +887,10 @@ Actor.main(async () => {
                   if (item) {
                     await dataset.pushData(item);
                     scraped++;
-                    totalScraped++;
+                    totalScraped++;                    log.info(`✅ Property ${totalScraped} scraped: ${item.title}`);
                     
-                    log.info(`✅ Property ${totalScraped} scraped: ${item.title}`);
-                    
-                    // Add delay between requests
-                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    // Minimal delay to avoid overwhelming the server
+                    await new Promise(resolve => setTimeout(resolve, 200));
                 }
             }
             
