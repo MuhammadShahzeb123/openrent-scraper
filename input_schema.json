@@ -9,7 +9,7 @@
             "type": "string",
             "description": "Required. Area to search (e.g., 'London', 'Manchester')",
             "default": "London",
-            "sectionCaption": "📍 Location"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "minPrice": {
             "title": "Min Price (£)",
@@ -17,7 +17,7 @@
             "description": "Minimum monthly rent",
             "minimum": 0,
             "default": 500,
-            "sectionCaption": "💰 Price Range"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "maxPrice": {
             "title": "Max Price (£)",
@@ -25,7 +25,7 @@
             "description": "Maximum monthly rent",
             "minimum": 1,
             "default": 2000,
-            "sectionCaption": "💰 Price Range"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "minBedrooms": {
             "title": "Min Bedrooms",
@@ -33,7 +33,7 @@
             "description": "Minimum number of bedrooms",
             "minimum": 0,
             "default": 1,
-            "sectionCaption": "🛏️ Bedrooms"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "maxBedrooms": {
             "title": "Max Bedrooms",
@@ -41,7 +41,7 @@
             "description": "Maximum number of bedrooms",
             "minimum": 1,
             "default": 3,
-            "sectionCaption": "🛏️ Bedrooms"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "radius": {
             "title": "Search Radius (miles)",
@@ -50,14 +50,14 @@
             "minimum": 0,
             "maximum": 50,
             "default": 5,
-            "sectionCaption": "📍 Location"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "includeLiveOnly": {
             "title": "Live Properties Only",
             "type": "boolean",
             "description": "Include only currently available properties",
             "default": true,
-            "sectionCaption": "🔍 Search Filters"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "maxItems": {
             "title": "Max Properties",
@@ -66,7 +66,7 @@
             "minimum": 1,
             "maximum": 1000,
             "default": 10,
-            "sectionCaption": "📊 Output Settings"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "maxPages": {
             "title": "Max Result Pages",
@@ -75,21 +75,21 @@
             "minimum": 1,
             "maximum": 100,
             "default": 2,
-            "sectionCaption": "📊 Output Settings"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "includeImages": {
             "title": "Include Property Images",
             "type": "boolean",
             "description": "Include photo URLs in output",
             "default": true,
-            "sectionCaption": "📝 Content Options"
+            "sectionCaption": "🏠 Property Search Settings"
         },
         "includeDescription": {
             "title": "Include Descriptions",
             "type": "boolean",
             "description": "Include full property descriptions",
             "default": true,
-            "sectionCaption": "📝 Content Options"
+            "sectionCaption": "🏠 Property Search Settings"
         }
     },
     "required": ["location"]
