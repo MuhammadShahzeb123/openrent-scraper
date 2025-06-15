@@ -1,96 +1,79 @@
 {
-    "title": "OpenRent Property Scraper",
-    "type": "object",
-    "schemaVersion": 1,
-    "properties": {
+  "title": "OpenRent Property Scraper",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "settings": {
+      "title": "🏠 Property Search Settings",
+      "type": "object",
+      "properties": {
         "location": {
-            "title": "Location",
-            "editor": "textfield",
-            "type": "string",
-            "description": "Required. Area to search (e.g., 'London', 'Manchester')",
-            "default": "London",
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Location",
+          "type": "string",
+          "default": "London",
+          "description": "Required. Area to search (e.g., 'London', 'Manchester')"
         },
         "minPrice": {
-            "title": "Min Price (£)",
-            "type": "integer",
-            "description": "Minimum monthly rent",
-            "minimum": 0,
-            "default": 500,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Min Price (£)",
+          "type": "integer",
+          "minimum": 0,
+          "default": 500
         },
         "maxPrice": {
-            "title": "Max Price (£)",
-            "type": "integer",
-            "description": "Maximum monthly rent",
-            "minimum": 1,
-            "default": 2000,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Max Price (£)",
+          "type": "integer",
+          "minimum": 1,
+          "default": 2000
         },
         "minBedrooms": {
-            "title": "Min Bedrooms",
-            "type": "integer",
-            "description": "Minimum number of bedrooms",
-            "minimum": 0,
-            "default": 1,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Min Bedrooms",
+          "type": "integer",
+          "minimum": 0,
+          "default": 1
         },
         "maxBedrooms": {
-            "title": "Max Bedrooms",
-            "type": "integer",
-            "description": "Maximum number of bedrooms",
-            "minimum": 1,
-            "default": 3,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Max Bedrooms",
+          "type": "integer",
+          "minimum": 1,
+          "default": 3
         },
         "radius": {
-            "title": "Search Radius (miles)",
-            "type": "integer",
-            "description": "Distance from location center (0-50 miles)",
-            "minimum": 0,
-            "maximum": 50,
-            "default": 5,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Search Radius (miles)",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 5
         },
         "includeLiveOnly": {
-            "title": "Live Properties Only",
-            "type": "boolean",
-            "description": "Include only currently available properties",
-            "default": true,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Live Properties Only",
+          "type": "boolean",
+          "default": true
         },
         "maxItems": {
-            "title": "Max Properties",
-            "type": "integer",
-            "description": "Maximum number of properties to scrape (1-1000)",
-            "minimum": 1,
-            "maximum": 1000,
-            "default": 10,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Max Properties",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 10
         },
         "maxPages": {
-            "title": "Max Result Pages",
-            "type": "integer",
-            "description": "Pages to process from search results (1-100)",
-            "minimum": 1,
-            "maximum": 100,
-            "default": 2,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Max Result Pages",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 2
         },
         "includeImages": {
-            "title": "Include Property Images",
-            "type": "boolean",
-            "description": "Include photo URLs in output",
-            "default": true,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Include Property Images",
+          "type": "boolean",
+          "default": true
         },
         "includeDescription": {
-            "title": "Include Descriptions",
-            "type": "boolean",
-            "description": "Include full property descriptions",
-            "default": true,
-            "sectionCaption": "🏠 Property Search Settings"
+          "title": "Include Descriptions",
+          "type": "boolean",
+          "default": true
         }
-    },
-    "required": ["location"]
+      }
+    }
+  }
 }
