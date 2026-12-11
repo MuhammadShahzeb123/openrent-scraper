@@ -1,0 +1,195 @@
+{
+    "actorSpecification": 1,
+    "title": "OpenRent properties",
+    "description": "One item per rental property scraped from OpenRent.co.uk.",
+    "fields": {
+        "type": "object",
+        "properties": {
+            "title": {
+                "type": "string",
+                "title": "Title",
+                "description": "The property title as shown on OpenRent, e.g. '2 bedroom flat, Manchester'.",
+                "example": "2 bedroom flat, Manchester"
+            },
+            "platform_name": {
+                "type": "string",
+                "title": "Platform",
+                "description": "Source platform of the listing.",
+                "example": "OpenRent"
+            },
+            "listing_url": {
+                "type": "string",
+                "title": "Listing URL",
+                "description": "Direct link to the property listing on OpenRent.",
+                "example": "https://www.openrent.co.uk/property-to-rent/manchester/2-bedroom-flat/123456"
+            },
+            "listing_id": {
+                "type": "string",
+                "title": "Listing ID",
+                "description": "OpenRent's internal numeric ID of the property.",
+                "example": "123456"
+            },
+            "postcode": {
+                "type": "string",
+                "title": "Postcode",
+                "description": "Postcode of the search area the property was found in.",
+                "example": "M1 1AA"
+            },
+            "price_per_month": {
+                "type": "number",
+                "title": "Price per month",
+                "description": "Monthly rent in GBP.",
+                "example": 1250
+            },
+            "deposit": {
+                "type": "number",
+                "title": "Deposit",
+                "description": "Security deposit in GBP, when available.",
+                "example": 2500
+            },
+            "bedroom": {
+                "type": "number",
+                "title": "Bedrooms",
+                "description": "Number of bedrooms.",
+                "example": 2
+            },
+            "bathroom": {
+                "type": "number",
+                "title": "Bathrooms",
+                "description": "Number of bathrooms.",
+                "example": 1
+            },
+            "property_type": {
+                "type": "string",
+                "title": "Property type",
+                "description": "Type of property (flat, house, studio, ...).",
+                "example": "Flat"
+            },
+            "address": {
+                "type": "string",
+                "title": "Address",
+                "description": "Street address and area of the property.",
+                "example": "Deansgate, Manchester"
+            },
+            "location": {
+                "type": "string",
+                "title": "Location",
+                "description": "Neighbourhood or location label, when available.",
+                "example": "City Centre"
+            },
+            "distance": {
+                "type": "string",
+                "title": "Distance",
+                "description": "Distance from the search centre, when available.",
+                "example": "0.5 miles"
+            },
+            "description": {
+                "type": "string",
+                "title": "Description",
+                "description": "Full property description text, when the includeDescription option is enabled.",
+                "example": "Bright and spacious 2 bed flat in the heart of the city..."
+            },
+            "images": {
+                "type": "array",
+                "title": "Images",
+                "description": "List of image URLs of the property, when the includeImages option is enabled.",
+                "items": { "type": "string" }
+            },
+            "furnished_status": {
+                "type": "string",
+                "title": "Furnishing",
+                "description": "Furnishing status of the property (furnished / unfurnished).",
+                "example": "Unfurnished"
+            },
+            "available_from": {
+                "type": "string",
+                "title": "Available from",
+                "description": "Date or period from which the property is available.",
+                "example": "01/01/2026"
+            },
+            "energy_rating": {
+                "type": "string",
+                "title": "Energy rating",
+                "description": "EPC energy rating of the property, when available.",
+                "example": "B"
+            },
+            "bills_included": {
+                "type": "boolean",
+                "title": "Bills included",
+                "description": "Whether utility bills are included in the rent.",
+                "example": false
+            },
+            "is_available": {
+                "type": "number",
+                "title": "Available",
+                "description": "1 if the listing is live/available, 0 if let.",
+                "example": 1
+            },
+            "is_new": {
+                "type": "boolean",
+                "title": "New listing",
+                "description": "True if the listing is flagged as new on OpenRent.",
+                "example": true
+            },
+            "last_updated": {
+                "type": "string",
+                "title": "Last updated",
+                "description": "ISO 8601 timestamp of when the listing was last updated on OpenRent.",
+                "example": "2026-12-01T10:30:00.000Z"
+            },
+            "scrape_timestamp": {
+                "type": "string",
+                "title": "Scrape timestamp",
+                "description": "ISO 8601 timestamp of when the property was scraped.",
+                "example": "2026-12-11T09:15:00.000Z"
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "description": "Key details of each scraped rental property.",
+            "transformation": {
+                "fields": [
+                    "title",
+                    "price_per_month",
+                    "deposit",
+                    "bedroom",
+                    "bathroom",
+                    "property_type",
+                    "address",
+                    "postcode",
+                    "distance",
+                    "furnished_status",
+                    "available_from",
+                    "bills_included",
+                    "is_available",
+                    "is_new",
+                    "listing_url",
+                    "scrape_timestamp"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "title": { "label": "Title", "format": "text" },
+                    "price_per_month": { "label": "Price / month", "format": "number" },
+                    "deposit": { "label": "Deposit", "format": "number" },
+                    "bedroom": { "label": "Bedrooms", "format": "number" },
+                    "bathroom": { "label": "Bathrooms", "format": "number" },
+                    "property_type": { "label": "Type", "format": "text" },
+                    "address": { "label": "Address", "format": "text" },
+                    "postcode": { "label": "Postcode", "format": "text" },
+                    "distance": { "label": "Distance", "format": "text" },
+                    "furnished_status": { "label": "Furnishing", "format": "text" },
+                    "available_from": { "label": "Available from", "format": "text" },
+                    "bills_included": { "label": "Bills included", "format": "boolean" },
+                    "is_available": { "label": "Available", "format": "number" },
+                    "is_new": { "label": "New", "format": "boolean" },
+                    "listing_url": { "label": "URL", "format": "link" },
+                    "scrape_timestamp": { "label": "Scraped at", "format": "date" }
+                }
+            }
+        }
+    }
+}

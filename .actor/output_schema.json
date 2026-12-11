@@ -1,0 +1,19 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Output schema of the OpenRent Property Scraper",
+    "description": "UK rental property listings scraped from OpenRent.co.uk are stored in the default dataset, one item per property. A run summary is stored in the key-value store.",
+    "properties": {
+        "properties": {
+            "type": "string",
+            "title": "Property listings",
+            "description": "Dataset containing one item per scraped rental property, including price, address, bedrooms, images and availability.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items"
+        },
+        "runSummary": {
+            "type": "string",
+            "title": "Run summary",
+            "description": "Summary of the run: total number of properties scraped, timestamp and completion status.",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+        }
+    }
+}

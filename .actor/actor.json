@@ -1,0 +1,16 @@
+{
+    "actorSpecification": 1,
+    "name": "openrent-scraper",
+    "title": "OpenRent Property Scraper",
+    "description": "Advanced OpenRent property scraper that extracts comprehensive property data with URL parsing, filtering, and anti-detection measures. Optimized for Apify platform.",
+    "version": "1.0.0",
+    "meta": {
+        "templateId": "openrent-scraper"
+    },
+    "input": "./input_schema.json",
+    "dockerfile": "./Dockerfile",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "output": "./output_schema.json"
+}
