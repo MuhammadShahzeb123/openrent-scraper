@@ -456,6 +456,14 @@ async function scrapePropertyDetails(property, city, headers, metadata, options 
         const propertyUrl = `https://www.openrent.co.uk/property-to-rent/${city}/${property.title.replace(/ /g, '-').replace(/,/g, '').toLowerCase()}/${property.id}`;
         
         const response = await axios.get(propertyUrl, { headers });
+
+        // The detail page can be blocked by OpenRent's WAF challenge. The JSON
+        // API already has enough data to emit a useful item, so don't fail.
+        if (response.status === 202 || !response.data || String(response.data).length < 5000) {
+            log.warning(`⚠️ Detail page blocked for property ${property.id}; using JSON API data`);
+            return buildItemFromApi(property, propertyUrl, options);
+        }
+
         const $ = cheerio.load(response.data);
           // Extract property details
         const item = {
@@ -643,6 +651,196 @@ async function scrapePropertyDetails(property, city, headers, metadata, options 
 }
 
 /**
+ * Normalize a location name into an OpenRent URL slug.
+ */
+function locationToSlug(location) {
+    return String(location || '')
+        .toLowerCase()
+        .trim()
+        .replace(/&/g, ' and ')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
+function parseBedroomsFromProperty(property) {
+    for (const detail of property.details || []) {
+        const match = String(detail).match(/(\d+)\s*bed/i);
+        if (match) return parseInt(match[1], 10);
+    }
+    const match = String(property.title || '').match(/(\d+)\s*bed/i);
+    return match ? parseInt(match[1], 10) : 0;
+}
+
+function parseBathroomsFromProperty(property) {
+    for (const detail of property.details || []) {
+        const match = String(detail).match(/(\d+)\s*bath/i);
+        if (match) return parseInt(match[1], 10);
+    }
+    return 1;
+}
+
+function propertyTypeFromTitle(title) {
+    const text = String(title || '').toLowerCase();
+    if (text.includes('studio')) return 'Studio';
+    if (text.includes('room')) return 'Room';
+    if (text.includes('flat') || text.includes('apartment')) return 'Flat';
+    if (text.includes('house') || text.includes('maisonette') || text.includes('bungalow')) return 'House';
+    return '';
+}
+
+function postcodeFromListingUrl(url) {
+    const slug = String(url || '').replace(/\/$/, '').split('/').slice(-2, -1)[0] || '';
+    const match = slug.match(/-([a-z]{1,2}\d{1,2}[a-z]?)$/i);
+    return match ? match[1].toUpperCase() : '';
+}
+
+function propertyMatchesFilters(property, filters) {
+    const price = Number(property.rentPerMonth) || 0;
+    if (price < filters.minPrice || price > filters.maxPrice) return false;
+    const bedrooms = parseBedroomsFromProperty(property);
+    if (bedrooms < filters.minBedrooms || bedrooms > filters.maxBedrooms) return false;
+    if (filters.isLive && property.letAgreed) return false;
+    return true;
+}
+
+/**
+ * Build a dataset item from the public propertiesbyid JSON API. Used when the
+ * HTML search/detail pages are blocked by OpenRent's AWS WAF challenge.
+ */
+function buildItemFromApi(property, listingUrl, options = {}) {
+    const { includeImages = true, includeDescription = true } = options;
+    const title = property.title || '';
+    const description = String(property.description || '').trim();
+    const parts = title.split(',');
+    const furnishing = (property.details || []).find(detail => /furnish/i.test(String(detail))) || '';
+
+    const item = {
+        title,
+        platform_name: 'OpenRent',
+        listing_url: listingUrl,
+        listing_id: String(property.id),
+        postcode: postcodeFromListingUrl(listingUrl),
+        price_per_month: Number(property.rentPerMonth) || 0,
+        bedroom: parseBedroomsFromProperty(property),
+        bathroom: parseBathroomsFromProperty(property),
+        property_type: propertyTypeFromTitle(title),
+        address: parts.slice(1).join(',').trim(),
+        distance: property.distance ? `${property.distance} miles` : 'N/A',
+        furnished_status: furnishing,
+        bills_included: /bills?\s+included/i.test(description),
+        is_available: property.letAgreed ? 0 : 1,
+        is_new: Boolean(property.isNew),
+        last_updated: parseRelativeTime(property.lastUpdated).toISOString(),
+        scrape_timestamp: new Date().toISOString(),
+        '#debug': {
+            propertyId: property.id,
+            source: 'sitemap-api-fallback',
+            scrapedAt: new Date().toISOString()
+        }
+    };
+
+    if (includeDescription) item.description = description;
+    if (includeImages) {
+        item.images = property.imageUrl
+            ? [property.imageUrl.startsWith('//') ? `https:${property.imageUrl}` : property.imageUrl]
+            : [];
+    }
+
+    return item;
+}
+
+/**
+ * WAF fallback: discover listing IDs from OpenRent's public sitemaps and fetch
+ * their data from the public propertiesbyid JSON endpoint (batches of 20).
+ */
+async function scrapeViaSitemap(location, filters, limit, options, dataset, maxPages, headers) {
+    const slug = locationToSlug(location);
+    if (!slug) {
+        log.warning('⚠️ Could not derive a sitemap slug from the location');
+        return 0;
+    }
+
+    log.info(`🗺️ Falling back to the public sitemap for "${location}" (slug: "${slug}")`);
+    const sitemapHeaders = { ...headers, accept: 'application/xml,text/xml,*/*' };
+    const urlById = new Map();
+
+    for (const file of ['sitemap-listings-1.xml', 'sitemap-listings-2.xml']) {
+        try {
+            const response = await axios.get(`https://www.openrent.co.uk/${file}`, {
+                headers: sitemapHeaders,
+                timeout: 60000
+            });
+            const xml = String(response.data || '');
+            let added = 0;
+            for (const match of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+                const url = match[1];
+                if (!url.includes(`/property-to-rent/${slug}/`)) continue;
+                const id = url.replace(/\/$/, '').split('/').pop();
+                if (/^\d+$/.test(id) && !urlById.has(id)) {
+                    urlById.set(id, url);
+                    added++;
+                }
+            }
+            log.info(`   └─ ${file}: ${added} listings for "${slug}"`);
+        } catch (error) {
+            log.warning(`⚠️ Failed to load ${file}: ${error.message}`);
+        }
+    }
+
+    const ids = [...urlById.keys()];
+    if (ids.length === 0) {
+        log.warning(`⚠️ No sitemap listings found for "${location}"`);
+        return 0;
+    }
+
+    log.info(`🗂️ Found ${ids.length} sitemap listings; querying the JSON API in batches of 20...`);
+    const batchSize = 20;
+    const maxBatches = Math.min(Math.ceil(ids.length / batchSize), Math.max(5, (Number(maxPages) || 2) * 10));
+    const apiHeaders = {
+        ...headers,
+        accept: 'application/json, text/plain, */*',
+        referer: 'https://www.openrent.co.uk/'
+    };
+
+    let scraped = 0;
+    let scanned = 0;
+
+    for (let i = 0; i < ids.length && scraped < limit && i / batchSize < maxBatches; i += batchSize) {
+        const batch = ids.slice(i, i + batchSize);
+        const params = new URLSearchParams();
+        batch.forEach(id => params.append('ids', id));
+
+        try {
+            const response = await axios.get(`https://www.openrent.co.uk/search/propertiesbyid?${params}`, {
+                headers: apiHeaders,
+                timeout: 30000
+            });
+            const properties = Array.isArray(response.data) ? response.data : [];
+            scanned += batch.length;
+
+            for (const property of properties) {
+                if (scraped >= limit) break;
+                if (!propertyMatchesFilters(property, filters)) continue;
+                const listingUrl = urlById.get(String(property.id)) || `https://www.openrent.co.uk/property-to-rent/${slug}/${property.id}`;
+                const item = buildItemFromApi(property, listingUrl, options);
+                await dataset.pushData(item);
+                scraped++;
+                log.info(`✅ Property ${scraped} scraped (sitemap): ${item.title}`);
+            }
+        } catch (error) {
+            log.warning(`⚠️ Sitemap detail batch failed: ${error.message}`);
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 250));
+    }
+
+    log.info(`🗺️ Sitemap fallback finished: ${scraped} matching properties from ${scanned} scanned listings`);
+    return scraped;
+}
+
+/**
  * Main actor function
  */
 Actor.main(async () => {
@@ -766,9 +964,28 @@ Actor.main(async () => {
             'user-agent': getRandomUserAgent()
         };
         
-        try {        // Step 1: Fetch the search page
+        try {
+        // Step 1: Fetch the search page
         log.info('📥 Fetching search page...');
         const searchResponse = await axios.get(startUrl, { headers });
+
+        // OpenRent protects its HTML pages with an AWS WAF challenge (HTTP 202,
+        // empty body). Fall back to the public sitemap + JSON API instead.
+        if (searchResponse.status === 202 || !searchResponse.data || String(searchResponse.data).length < 5000) {
+            log.warning('⚠️ Search page is blocked by an AWS WAF challenge. Using the sitemap + JSON API fallback...');
+            const fallbackCount = await scrapeViaSitemap(
+                location,
+                searchParams,
+                maxItems - totalScraped,
+                { includeImages, includeDescription },
+                dataset,
+                maxPages,
+                headers
+            );
+            totalScraped += fallbackCount;
+            continue;
+        }
+
         const $ = cheerio.load(searchResponse.data);
         
         // Step 2: Extract property details from search page HTML
@@ -779,8 +996,18 @@ Actor.main(async () => {
         log.info('📊 Extracting property data from JavaScript...');
         const jsData = extractJavaScriptData(searchResponse.data);
           if (!jsData.propertyIds || jsData.propertyIds.length === 0) {
-            log.warning('⚠️ No properties found in search results');
-            return;
+            log.warning('⚠️ No properties found in search results; trying the sitemap + JSON API fallback...');
+            const fallbackCount = await scrapeViaSitemap(
+                location,
+                searchParams,
+                maxItems - totalScraped,
+                { includeImages, includeDescription },
+                dataset,
+                maxPages,
+                headers
+            );
+            totalScraped += fallbackCount;
+            continue;
         }
         
         log.info(`📈 Found ${jsData.propertyIds.length} total properties in area`);
